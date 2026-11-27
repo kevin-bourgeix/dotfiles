@@ -39,6 +39,7 @@ cask "mantrakp04/tap/ardia"
 
 # Claude Code
 cask "claude-code"
+brew "rtk"
 brew "jq"
 brew "gh"
 brew "gnupg"

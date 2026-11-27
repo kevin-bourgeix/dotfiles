@@ -30,7 +30,7 @@ Optional, not done by `install.sh`:
 - Rex: no Homebrew cask, install it separately. `rex/` is ready for it.
 - Screenshots saved to a file and copied to the clipboard: `nvim/shot2clip-setup.md`.
 
-Claude Code: `install.sh` symlinks `claude/` (settings, statusline) into `~/.claude`;
+Claude Code: `install.sh` symlinks `claude/` (settings, CLAUDE.md, RTK.md, statusline) into `~/.claude`;
 an existing real file there is moved to `*.bak`. Not tracked: plugins, skills (symlinks to local repos), history.
 
 Rex font is an app setting, not in the repo: pick "GeistMono Nerd Font" in Rex's terminal font picker.
