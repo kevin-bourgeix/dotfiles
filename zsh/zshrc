@@ -12,6 +12,9 @@ setopt share_history hist_ignore_dups
 
 autoload -Uz compinit && compinit
 
+# emacs keymap (zsh auto-picks vi mode because EDITOR/VISUAL=nvim)
+bindkey -e
+
 [[ -r /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] \
   && source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 

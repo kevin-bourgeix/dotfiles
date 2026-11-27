@@ -1,6 +1,6 @@
 # ~/.config
 
-Personal config: zsh, nvim, rex, zed, ponytail, claude.
+Personal config: zsh, nvim, rex, zed, claude.
 
 ## New machine
 
@@ -22,7 +22,7 @@ Then, by hand:
 3. Check GitHub access: `ssh -T git@github.com`.
 4. Sign in to the App Store, then re-run `install.sh` if RunCat Neo failed.
 5. Run `nvim`: plugins clone and Mason installs servers. Restart it when done.
-6. Run `claude` and trust the marketplaces.
+6. Run `claude` and sign in.
 7. Grant the app permissions below, and open the other menu bar apps and Logi Options+ once.
 
 Optional, not done by `install.sh`:
@@ -30,10 +30,8 @@ Optional, not done by `install.sh`:
 - Rex: no Homebrew cask, install it separately. `rex/` is ready for it.
 - Screenshots saved to a file and copied to the clipboard: `nvim/shot2clip-setup.md`.
 
-Claude Code: `install.sh` symlinks `claude/` (settings, CLAUDE.md, RTK.md, statusline) into `~/.claude`;
-an existing real file there is moved to `*.bak`. Plugins (ponytail, superpowers) are declared in
-`claude/settings.json`, so the first `claude` launch asks you to trust the marketplaces, then installs them.
-Ponytail's mode is `ponytail/config.json`. Not tracked: plugins, skills (symlinks to local repos), history.
+Claude Code: `install.sh` symlinks `claude/` (settings, statusline) into `~/.claude`;
+an existing real file there is moved to `*.bak`. Not tracked: plugins, skills (symlinks to local repos), history.
 
 Rex font is an app setting, not in the repo: pick "GeistMono Nerd Font" in Rex's terminal font picker.
 
@@ -48,7 +46,7 @@ stays out of git. nvm is the exception: `install.sh` keeps it out of the stub be
 - `starship.toml` prompt
 - `zsh/` shell config (zshenv = env vars, zshrc = interactive; Ctrl-R = fzf history, `cd` = zoxide)
 - `nvim/` see `nvim/README.md`
-- `rex/`, `zed/`, `ponytail/` app configs
+- `rex/`, `zed/` app configs
 - `claude/` Claude Code config, linked into `~/.claude` by `install.sh`
 - `install.sh` new-machine bootstrap
 - `Brewfile` packages the configs above need; extend with `brew bundle dump --no-vscode`
