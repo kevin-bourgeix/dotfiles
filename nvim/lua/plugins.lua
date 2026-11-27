@@ -200,13 +200,29 @@ end
 require("neo-tree").setup({
   window = {
     mappings = {
-      -- Enter: new tab, except on a fresh start (only the empty startup buffer exists) where it reuses the window
+      -- Enter: fold/unfold folders; files open in a new tab, except on a fresh start (only the empty startup buffer exists) where it reuses the window
       ["<cr>"] = function(state)
-        local cmds = require("neo-tree.sources.common.commands")
+        local cmds = state.commands -- source-specific (filesystem's toggle_node loads folder children)
+        local node = state.tree:get_node()
+        if node and node.type == "directory" then return cmds.toggle_node(state) end
         local fresh = vim.iter(vim.fn.getbufinfo({ buflisted = 1 })):all(function(b) return b.name == "" and b.changed == 0 end)
         return (fresh and cmds.open or cmds.open_tabnew)(state)
       end,
       ["o"] = "open", -- current window
+      ["<space>"] = "none", -- leave Space to the leader key
+      -- tree actions on <leader>n (only inside neo-tree; which-key group in keymaps.lua)
+      ["<leader>na"] = { "add", desc = "New file" },
+      ["<leader>nA"] = { "add_directory", desc = "New folder" },
+      ["<leader>nd"] = { "delete", desc = "Delete" },
+      ["<leader>nr"] = { "rename", desc = "Rename" },
+      ["<leader>nc"] = { "copy", desc = "Copy to…" },
+      ["<leader>nm"] = { "move", desc = "Move to…" },
+      ["<leader>ny"] = { "copy_to_clipboard", desc = "Yank (clipboard)" },
+      ["<leader>nx"] = { "cut_to_clipboard", desc = "Cut (clipboard)" },
+      ["<leader>np"] = { "paste_from_clipboard", desc = "Paste" },
+      ["<leader>nh"] = { "toggle_hidden", desc = "Toggle hidden files" },
+      ["<leader>nR"] = { "refresh", desc = "Refresh" },
+      ["<leader>n?"] = { "show_help", desc = "All tree mappings" },
     },
   },
   default_component_configs = {

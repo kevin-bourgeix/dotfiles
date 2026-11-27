@@ -85,6 +85,11 @@ m("n", "<leader>e", function()
   vim.cmd(vim.bo.filetype == "neo-tree" and "Neotree close" or "Neotree focus")
 end, "Explorer focus / close")
 m("n", "<leader>E", "<cmd>Neotree reveal current<cr>", "Explorer full window (reveal file)")
+-- <leader>n = tree actions, mapped buffer-locally by neo-tree (plugins.lua); label the group there only
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "neo-tree",
+  callback = function(ev) require("which-key").add({ { "<leader>n", group = "neo-tree", buffer = ev.buf } }) end,
+})
 
 -- Find (telescope)
 local tb = function(fn, opts) return function() require("telescope.builtin")[fn](opts) end end

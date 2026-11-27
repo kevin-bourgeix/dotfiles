@@ -11,6 +11,9 @@ SAVEHIST=50000
 setopt share_history hist_ignore_dups
 
 autoload -Uz compinit && compinit
+zmodload zsh/complist
+zstyle ':completion:*' menu select  # Tab: menu with the current candidate highlighted
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
 
 # emacs keymap (zsh auto-picks vi mode because EDITOR/VISUAL=nvim)
 bindkey -e
