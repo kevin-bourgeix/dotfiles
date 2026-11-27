@@ -11,6 +11,8 @@ brew "tree-sitter-cli"
 brew "starship"
 cask "font-geist-mono-nerd-font"
 cask "zed"
+cask "ghostty"
+brew "tmux"
 
 # Menu bar apps
 tap "theboredteam/boring-notch"

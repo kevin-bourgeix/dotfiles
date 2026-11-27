@@ -24,6 +24,11 @@ for s in zshrc zshenv; do
   grep -qxF "$line" "$t" || echo "$line" >> "$t"
 done
 
+# tmux plugins (TPM) live outside the repo; plugin list is in tmux/tmux.conf
+TPM="$HOME/.local/share/tmux/plugins/tpm"
+[ -d "$TPM" ] || git clone --depth 1 https://github.com/tmux-plugins/tpm "$TPM"
+"$TPM/bin/install_plugins" || true
+
 if command -v rustup >/dev/null; then rustup default stable; fi
 
 # NVM_DIR must be set and exist: otherwise the installer picks $XDG_CONFIG_HOME/nvm, inside this repo

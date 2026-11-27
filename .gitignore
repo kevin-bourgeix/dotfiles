@@ -20,3 +20,7 @@ zed/.tmp*
 !claude/
 !claude/**
 !install.sh
+!ghostty/
+!ghostty/**
+!tmux/
+!tmux/**

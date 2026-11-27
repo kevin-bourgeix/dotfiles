@@ -1,0 +1,23 @@
+# soviet-dark, from rezniqov/soviet.nvim lua/soviet/palette.lua (matches nvim)
+palette = 0=#1f1d1d
+palette = 1=#e36a5b
+palette = 2=#65aa88
+palette = 3=#d1b078
+palette = 4=#5b93bc
+palette = 5=#c58f9d
+palette = 6=#45a39e
+palette = 7=#d8cfc4
+palette = 8=#746666
+palette = 9=#ef7565
+palette = 10=#b8ba73
+palette = 11=#d29a69
+palette = 12=#7899a0
+palette = 13=#a14c45
+palette = 14=#7899a0
+palette = 15=#e9dfd0
+background = #292727
+foreground = #d8cfc4
+cursor-color = #b89a68
+cursor-text = #1f1d1d
+selection-background = #554b54
+selection-foreground = #e9dfd0

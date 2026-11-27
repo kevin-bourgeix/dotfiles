@@ -1,6 +1,6 @@
 # ~/.config
 
-Personal config: zsh, nvim, rex, zed, claude.
+Personal config: zsh, nvim, ghostty + tmux, rex, zed, claude.
 
 ## New machine
 
@@ -12,7 +12,7 @@ git clone <repo-url> ~/.config
 ```
 
 `install.sh` is idempotent. It runs brew bundle, links `claude/*` into `~/.claude`, adds the zsh stubs,
-sets the rust toolchain, installs nvm + LTS node, and shows hidden files in Finder.
+installs the tmux plugins (TPM), sets the rust toolchain, installs nvm + LTS node, and shows hidden files in Finder.
 If a package fails it still does the rest, then exits 1.
 
 Then, by hand:
@@ -46,7 +46,22 @@ stays out of git. nvm is the exception: `install.sh` keeps it out of the stub be
 - `starship.toml` prompt
 - `zsh/` shell config (zshenv = env vars, zshrc = interactive; Ctrl-R = fzf history, `cd` = zoxide)
 - `nvim/` see `nvim/README.md`
+- `ghostty/` terminal: GeistMono + soviet-dark theme (same palette as nvim); every window attaches tmux session `main`
+- `tmux/` see below
 - `rex/`, `zed/` app configs
 - `claude/` Claude Code config, linked into `~/.claude` by `install.sh`
 - `install.sh` new-machine bootstrap
 - `Brewfile` packages the configs above need; extend with `brew bundle dump --no-vscode`
+
+## tmux
+
+Stands in for Rex. Leader is `ctrl+b`, with the same keys as `rex/init.lua`: `c n p X T` windows, `h j k l v - x z Tab` panes,
+`r` resize mode, `w` sessions (sessionx), `N W s` new/rename/tree, `g` lazygit, `t` worktrees, `b` status bar, `R` reload.
+`ctrl+b` pops up a menu of these keys right away (native `display-menu`, "LEADER MENU" in `tmux.conf`); the next key runs
+the action, so typing `ctrl+b v` fast still just splits. In a terminal too short for the menu, `ctrl+b` acts as a plain prefix.
+
+Plugins (TPM, in `~/.local/share/tmux/plugins`): resurrect, continuum, sessionx. `ctrl+b P` has install/update/save/restore.
+Persistence: continuum saves every 5 min (`ctrl+b P s` saves now) and restores when the tmux server starts, i.e. the
+first Ghostty window after a reboot. Claude panes come back as `claude --resume <id>` (`tmux/resurrect-claude.sh`), nvim and lazygit are relaunched.
+
+On a machine where Ghostty was installed by hand: `brew install --cask --adopt ghostty` once.
