@@ -114,6 +114,7 @@ m("n", "<leader>fs", tb("lsp_document_symbols"), "Document symbols")
 m("n", "<leader>fS", tb("lsp_dynamic_workspace_symbols"), "Workspace symbols")
 m("n", "<leader>f/", tb("current_buffer_fuzzy_find"), "Search in buffer")
 m("n", "<leader>fc", tb("find_files", { cwd = vim.fn.stdpath("config") }), "Config files")
+m("n", "<leader>fR", tb("resume"), "Resume last search")
 
 -- Flash (jump to word by label)
 m({ "n", "x", "o" }, "s", function() require("flash").jump() end, "Flash jump")
