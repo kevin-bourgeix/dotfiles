@@ -28,7 +28,9 @@
     "type": "command",
     "command": "~/.claude/statusline.sh"
   },
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
   "extraKnownMarketplaces": {},
   "feedbackDrafts": "notify",
   "alwaysThinkingEnabled": true,

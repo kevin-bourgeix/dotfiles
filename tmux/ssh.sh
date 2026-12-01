@@ -3,6 +3,7 @@
 # each block optionally tagged with a `# level: prod|staging|dev` line right above `Host`.
 # enter: open host in its own session `ssh-<name>` (again = new window there) | ctrl-a add | ctrl-e edit | ctrl-x delete
 # Inside an ssh-<name> session every new window/split is another connection to that host; prod/staging tint the bg.
+# @ssh_level / @ssh_target on the session drive the 󰣀 marker in the sessionx list (sessionx-list.sh).
 # `ssh.sh connect <name>` is the pane command (pauses on connection errors so the window doesn't just vanish).
 export PATH="/opt/homebrew/bin:$PATH"
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
@@ -47,6 +48,7 @@ pretty() {
 }
 
 level_of() { records | awk -F'\t' -v n="$1" '$1 == n { print $2 }'; }
+target_of() { records | awk -F'\t' -v n="$1" '$1 == n { print $3 }'; }
 
 open() {  # $1 host name
   local name=$1 s="ssh-${1//[.:]/-}" lvl c win st
@@ -58,6 +60,7 @@ open() {  # $1 host name
     tmux new-session -d -s "$s" -n "$name" "$cmd"
     tmux set -t "$s" default-command "$cmd"
     tmux set -t "$s" @ssh_level "$lvl"
+    tmux set -t "$s" @ssh_target "$(target_of "$name")"
     if [ -n "$c" ]; then
       tmux set -t "$s" status-style "bg=$st,fg=#e9dfd0"
       tmux set-hook -t "$s" after-new-window "set -w window-style 'bg=$win' ; set -w window-active-style 'bg=$win' ; rename-window '$name'"
