@@ -1,6 +1,14 @@
 local map = vim.keymap.set
 local function m(mode, lhs, rhs, desc) map(mode, lhs, rhs, { desc = desc }) end
 
+-- Option+Arrows / Option+Backspace: Ghostty sends readline ESC-b / ESC-f / ESC-DEL
+-- (no macos-option-as-alt for AZERTY); unmapped, nvim treats them as <Esc>+key and leaves insert.
+m({ "i", "c" }, "<M-b>", "<S-Left>", "Word left")
+m({ "i", "c" }, "<M-f>", "<S-Right>", "Word right")
+m({ "i", "c" }, "<M-Left>", "<S-Left>", "Word left")
+m({ "i", "c" }, "<M-Right>", "<S-Right>", "Word right")
+m({ "i", "c" }, "<M-BS>", "<C-w>", "Delete word backward")
+
 require("which-key").add({
   { "<leader>f", group = "find" },
   { "<leader>g", group = "git" },
