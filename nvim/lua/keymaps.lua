@@ -172,6 +172,7 @@ m("n", "<leader>lI", "<cmd>checkhealth vim.lsp<cr>", "LSP info")
 m("n", "<leader>lm", "<cmd>Mason<cr>", "Mason")
 
 -- Code / diagnostics / format
+m({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, "Code action")
 m({ "n", "x" }, "<leader>cf", function() require("conform").format({ lsp_format = "fallback" }) end, "Format")
 m("n", "<leader>cd", vim.diagnostic.open_float, "Line diagnostics")
 m("n", "<leader>cq", vim.diagnostic.setloclist, "Diagnostics to loclist")

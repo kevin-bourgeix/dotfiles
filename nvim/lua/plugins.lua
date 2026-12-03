@@ -51,6 +51,7 @@ vim.pack.add({
   gh("b0o/incline.nvim"),
   gh("rachartier/tiny-cmdline.nvim"),
   gh("esmuellert/codediff.nvim"),
+  gh("RRethy/vim-illuminate"),
 }, { confirm = false })
 
 require("soviet").setup({})
@@ -392,6 +393,25 @@ vim.api.nvim_create_autocmd("User", { pattern = "GrappleUpdate", callback = func
 require("trouble").setup()
 require("todo-comments").setup()
 require("nvim-highlight-colors").setup()
+-- Highlight other uses of the word under cursor (code only; prose and UI buffers excluded)
+require("illuminate").configure({
+  delay = 150,
+  providers = { "lsp", "treesitter", "regex" },
+  filetypes_denylist = {
+    "markdown", "text", "gitcommit", "help", "neo-tree", "TelescopePrompt",
+    "trouble", "Outline", "octo", "qf", "overseer", "codediff",
+  },
+  large_file_cutoff = 5000,
+  min_count_to_highlight = 2, -- skip symbols that appear only once
+})
+local function illuminate_hl()
+  local bg = vim.api.nvim_get_hl(0, { name = "Visual", link = false }).bg
+  for _, g in ipairs({ "IlluminatedWordText", "IlluminatedWordRead", "IlluminatedWordWrite" }) do
+    vim.api.nvim_set_hl(0, g, { bg = bg })
+  end
+end
+illuminate_hl()
+vim.api.nvim_create_autocmd("ColorScheme", { callback = illuminate_hl })
 require("tiny-cmdline").setup({ position = { y = "20%" } })
 require("tabline").setup()
 -- ponytail: no `diff.compact` (his config enables it but needs a workaround for neovim#40290, an "Invalid buffer id" crash)
