@@ -22,9 +22,12 @@ mkdir -p "$DIR" && chmod 700 "$HOME/.ssh" "$DIR"
 [ -f "$HOSTS" ] || { touch "$HOSTS"; chmod 600 "$HOSTS"; }
 if [ ! -f "$CFG" ]; then
   printf 'Include config.d/hosts\n' >"$CFG"; chmod 600 "$CFG"
-elif ! grep -qE '^[[:space:]]*Include[[:space:]].*config\.d/(hosts|\*)' "$CFG"; then
+elif ! awk 'tolower($1) ~ /^(host|match)$/ { exit } tolower($1) == "include" && $2 ~ /config\.d\/(hosts|\*)$/ { ok = 1; exit } END { exit !ok }' "$CFG"; then
+  # Include missing, or below a Host/Match line (then it's scoped to that block and silently ignored
+  # for our hosts, e.g. when a tool prepends its own Host block): (re)place it at the very top.
   [ -f "$CFG.bak" ] || cp -p "$CFG" "$CFG.bak"
-  { printf 'Include config.d/hosts\n\n'; cat "$CFG"; } >"$CFG.tmp" && cat "$CFG.tmp" >"$CFG" && rm -f "$CFG.tmp"
+  { printf 'Include config.d/hosts\n\n'; grep -vE '^[[:space:]]*Include[[:space:]]+config\.d/hosts[[:space:]]*$' "$CFG"; } >"$CFG.tmp" \
+    && cat "$CFG.tmp" >"$CFG" && rm -f "$CFG.tmp"
 fi
 
 # level -> "window bg|status bg"
