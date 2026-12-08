@@ -159,17 +159,53 @@ local function css_class_fallback(method, pattern, globs, lsp_fn)
     end)
   end
 end
+-- Cursor on a `.class` selector (stylesheet, or a <style> block in .vue)? cssls/vue_ls only search the
+-- current file and always return the selector itself, so the LSP fallback above would never grep.
+local function on_css_class()
+  local col = vim.fn.col(".")
+  local line = vim.api.nvim_get_current_line()
+  local s = col
+  while s > 1 and line:sub(s - 1, s - 1):match("[%w_-]") do s = s - 1 end
+  if line:sub(s - 1, s - 1) ~= "." then return false end
+  if vim.bo.filetype ~= "vue" then return true end
+  local parser = vim.treesitter.get_parser(0, "vue", { error = false })
+  if not parser then return false end
+  parser:parse()
+  local ok, node = pcall(vim.treesitter.get_node, { ignore_injections = true })
+  while ok and node do
+    if node:type() == "style_element" then return true end
+    node = node:parent()
+  end
+  return false
+end
+
+-- CSS modules: .my-class is used as $style['my-class'], styles.myClass, class="my-class", ...
+local function grep_css_class_refs(globs)
+  local word = vim.fn.expand("<cword>")
+  local camel = word:gsub("%-(%w)", string.upper)
+  local alts = camel == word and word or word .. "|" .. camel
+  require("telescope.builtin").grep_string({
+    search = ("\\b(%s)\\b"):format(alts), use_regex = true, glob_pattern = globs,
+    prompt_title = "CSS class references: " .. word,
+  })
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "vue", "html", "css", "scss", "sass", "less" },
   callback = function(ev)
     vim.opt_local.iskeyword:append("-") -- my-class is one word
     local css = { "*.css", "*.scss", "*.sass", "*.less", "*.vue" }
     local any = vim.list_extend({ "*.html" }, css)
+    local refs = vim.list_extend({ "*.js", "*.ts", "*.jsx", "*.tsx" }, any)
     local o = function(d) return { buffer = ev.buf, desc = d } end
     if vim.bo[ev.buf].filetype == "vue" or vim.bo[ev.buf].filetype == "html" then
       map("n", "gd", css_class_fallback("textDocument/definition", "\\.%s\\b", css, tb("lsp_definitions")), o("Go to definition / CSS class"))
     end
-    map("n", "grr", css_class_fallback("textDocument/references", "\\b%s\\b", any, tb("lsp_references")), o("References / CSS class"))
+    local lsp_refs = css_class_fallback("textDocument/references", "\\b%s\\b", any, tb("lsp_references"))
+    map("n", "grr", function()
+      if on_css_class() then return grep_css_class_refs(refs) end
+      lsp_refs()
+    end, o("References / CSS class"))
   end,
 })
 m("n", "grr", tb("lsp_references"), "References")
