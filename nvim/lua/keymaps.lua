@@ -158,6 +158,8 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 m("n", "grr", tb("lsp_references"), "References")
+m("n", "gri", tb("lsp_implementations"), "Implementations")
+m("n", "grt", tb("lsp_type_definitions"), "Type definition")
 m({ "n", "x" }, "<leader>la", vim.lsp.buf.code_action, "Code action")
 m("n", "<leader>ln", vim.lsp.buf.rename, "Rename")
 m("n", "<leader>lr", tb("lsp_references"), "References")

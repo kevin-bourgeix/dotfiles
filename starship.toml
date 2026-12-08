@@ -100,7 +100,7 @@ format = '[[ $symbol $branch ](fg:color_fg0 bg:color_aqua)]($style)'
 style = "bg:color_aqua"
 conflicted = '=${count} '
 untracked = '?${count} '
-stashed = '$${count} '
+stashed = '\$${count} '
 modified = '!${count} '
 staged = '+${count} '
 renamed = '»${count} '
