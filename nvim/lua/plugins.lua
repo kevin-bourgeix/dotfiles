@@ -27,6 +27,7 @@ vim.pack.add({
   gh("lewis6991/gitsigns.nvim"),
   gh("nvim-telescope/telescope.nvim"),
   gh("nvim-telescope/telescope-fzf-native.nvim"),
+  gh("nvim-telescope/telescope-ui-select.nvim"),
   { src = gh("nvim-neo-tree/neo-tree.nvim"), version = "v3.x" },
   { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
   gh("MeanderingProgrammer/render-markdown.nvim"),
@@ -84,8 +85,12 @@ require("render-markdown").setup()
 
 -- Telescope
 local telescope = require("telescope")
-telescope.setup({ defaults = { file_ignore_patterns = { "^%.git/" } } })
+telescope.setup({
+  defaults = { file_ignore_patterns = { "^%.git/" } },
+  extensions = { ["ui-select"] = { require("telescope.themes").get_cursor() } },
+})
 pcall(telescope.load_extension, "fzf") -- silent until `make` has run
+telescope.load_extension("ui-select") -- vim.ui.select (code actions, etc.) opens in telescope
 
 local function lead(key, desc, extra)
   return vim.tbl_extend("force", { lhs = "<leader>go" .. key, desc = desc }, extra or {})

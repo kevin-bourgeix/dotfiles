@@ -123,8 +123,23 @@ m("o", "r", function() require("flash").remote() end, "Flash remote")
 m("c", "<C-s>", function() require("flash").toggle() end, "Flash toggle in search")
 
 -- LSP (0.12 defaults gra/grn/grr/gri/grt/K/gO also work)
-m("n", "gd", vim.lsp.buf.definition, "Go to definition")
-m("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
+m("n", "gd", tb("lsp_definitions"), "Go to definition")
+-- telescope has no lsp_declarations builtin: jump if one result, else show the list in telescope
+m("n", "gD", function()
+  vim.lsp.buf.declaration({
+    on_list = function(t)
+      if #t.items == 1 then
+        local it = t.items[1]
+        vim.cmd("normal! m'")
+        vim.cmd.edit(vim.fn.fnameescape(it.filename))
+        vim.api.nvim_win_set_cursor(0, { it.lnum, it.col - 1 })
+        return
+      end
+      vim.fn.setqflist({}, " ", { title = t.title, items = t.items })
+      require("telescope.builtin").quickfix({ prompt_title = "LSP Declarations" })
+    end,
+  })
+end, "Go to declaration")
 
 -- Vue/HTML: no LSP maps class="x" to .x in other css/scss files, so fall back to ripgrep when LSP finds nothing
 local function css_class_fallback(method, pattern, globs, lsp_fn)
@@ -152,7 +167,7 @@ vim.api.nvim_create_autocmd("FileType", {
     local any = vim.list_extend({ "*.html" }, css)
     local o = function(d) return { buffer = ev.buf, desc = d } end
     if vim.bo[ev.buf].filetype == "vue" or vim.bo[ev.buf].filetype == "html" then
-      map("n", "gd", css_class_fallback("textDocument/definition", "\\.%s\\b", css, vim.lsp.buf.definition), o("Go to definition / CSS class"))
+      map("n", "gd", css_class_fallback("textDocument/definition", "\\.%s\\b", css, tb("lsp_definitions")), o("Go to definition / CSS class"))
     end
     map("n", "grr", css_class_fallback("textDocument/references", "\\b%s\\b", any, tb("lsp_references")), o("References / CSS class"))
   end,
@@ -192,7 +207,13 @@ m("n", "<leader>gr", gs("reset_hunk"), "Reset hunk")
 m("n", "<leader>gS", gs("stage_buffer"), "Stage buffer")
 m("n", "<leader>gp", gs("preview_hunk"), "Preview hunk")
 m("n", "<leader>gb", gs("blame_line"), "Blame line")
-m("n", "<leader>gd", gs("diffthis"), "Diff this")
+m("n", "<leader>gd", function()
+  -- inline unified diff; side-by-side is still :Gitsigns diffthis
+  local g = require("gitsigns")
+  local on = g.toggle_deleted()
+  g.toggle_linehl(on)
+  g.toggle_word_diff(on)
+end, "Diff this (inline toggle)")
 m("n", "<leader>gt", gs("toggle_current_line_blame"), "Toggle inline blame")
 m("n", "<leader>gc", tb("git_commits"), "Commits")
 m("n", "<leader>gf", tb("git_status"), "Changed files")
