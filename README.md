@@ -65,3 +65,17 @@ Persistence: continuum saves every 5 min (`ctrl+b P s` saves now) and restores w
 first Ghostty window after a reboot. Claude panes come back as `claude --resume <id>` (`tmux/resurrect-claude.sh`), nvim and lazygit are relaunched.
 
 On a machine where Ghostty was installed by hand: `brew install --cask --adopt ghostty` once.
+
+## Local colour override
+
+Colours can be overridden per machine without committing them: put files in `~/.config/local-theme/`
+(untracked, `.gitignore`'s `*` keeps it out). Each one is optional; without it the tool keeps soviet-dark.
+
+- `ghostty.conf`: ghostty keys (`palette`, `background`, `foreground`, `cursor-color`, `selection-*`), loaded after `ghostty/config.ghostty`.
+- `tmux.conf`: sourced after the theme block in `tmux/tmux.conf`; re-set the `*-style` / `*-format` options to change.
+- `starship-palette.toml`: a `[palettes.local]` table with the same `color_*` keys as `starship.toml`. `zshenv` builds
+  `local-theme/starship.toml` from both (rebuilt when either changes) and points `STARSHIP_CONFIG` at it.
+- `nvim.lua`: returns `{ colorscheme = "...", apply = fn, modes = {...}, statusline = {...} }`. `colorscheme` replaces soviet-dark
+  as the base (e.g. `soviet-light`); `apply()` sets highlights after the colorscheme
+  (and on every `ColorScheme`); `modes` (`n i v V c R s S t no`) and `statusline` (`mode_fg file git octo grapple tasks diag pos short`)
+  recolour galaxyline.

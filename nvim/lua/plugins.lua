@@ -55,8 +55,23 @@ vim.pack.add({
   gh("RRethy/vim-illuminate"),
 }, { confirm = false })
 
+-- Optional untracked colour override (~/.config/local-theme/nvim.lua, see README): returns
+-- { colorscheme = "soviet-light", apply = fn, modes = { n = "#..", ... }, statusline = { file = "#..", ... } }, all keys optional
+local local_theme
+do
+  local ok, t = pcall(dofile, vim.fn.expand("~/.config/local-theme/nvim.lua"))
+  local_theme = ok and type(t) == "table" and t or {}
+end
+
 require("soviet").setup({})
-vim.cmd.colorscheme("soviet-dark")
+vim.cmd.colorscheme(local_theme.colorscheme or "soviet-dark")
+
+do
+  if local_theme.apply then
+    local_theme.apply()
+    vim.api.nvim_create_autocmd("ColorScheme", { callback = function() local_theme.apply() end })
+  end
+end
 
 require("which-key").setup({ preset = "helix" })
 require("flash").setup()
@@ -368,10 +383,15 @@ local modes = {
   R = { "REPLACE", "#f7768e" }, s = { "SELECT", "#ff9e64" }, S = { "S-LINE", "#ff9e64" },
   t = { "TERMINAL", "#73daca" }, no = { "OP-PENDING", "#7aa2f7" },
 }
+for k, c in pairs(local_theme.modes or {}) do if modes[k] then modes[k][2] = c end end
+local sl = vim.tbl_extend("force", {
+  mode_fg = "#15161e", file = "#c0caf5", git = "#bb9af7", octo = "#e0af68", grapple = "#7dcfff",
+  tasks = "#e0af68", diag = "#f7768e", pos = "#c0caf5", short = "#565f89",
+}, local_theme.statusline or {})
 local function mode() return modes[vim.fn.mode()] or modes[vim.fn.mode():sub(1, 1)] or modes.n end
 local function mode_hl()
   local color = mode()[2]
-  vim.api.nvim_set_hl(0, "GalaxyMode", { fg = "#15161e", bg = color, bold = true })
+  vim.api.nvim_set_hl(0, "GalaxyMode", { fg = sl.mode_fg, bg = color, bold = true })
   vim.api.nvim_set_hl(0, "GalaxyModeEnd", { fg = color })
 end
 vim.api.nvim_create_autocmd({ "ModeChanged", "ColorScheme", "VimEnter" }, {
@@ -379,19 +399,19 @@ vim.api.nvim_create_autocmd({ "ModeChanged", "ColorScheme", "VimEnter" }, {
 })
 
 gls.left = {
-  { Mode = { provider = function() return "  " .. mode()[1] .. " " end, highlight = { "#15161e", "#7aa2f7", "bold" } } },
-  { ModeEnd = { provider = function() return "" end, highlight = { "#7aa2f7", "NONE" } } },
-  { File = { provider = function() return " " .. vim.fn.expand("%:t") .. " " end, highlight = { "#c0caf5", "NONE", "bold" } } },
-  { Git = seg(git_status, "#bb9af7", "") },
+  { Mode = { provider = function() return "  " .. mode()[1] .. " " end, highlight = { sl.mode_fg, modes.n[2], "bold" } } },
+  { ModeEnd = { provider = function() return "" end, highlight = { modes.n[2], "NONE" } } },
+  { File = { provider = function() return " " .. vim.fn.expand("%:t") .. " " end, highlight = { sl.file, "NONE", "bold" } } },
+  { Git = seg(git_status, sl.git, "") },
 }
 gls.right = {
-  { Octo = { provider = function() local s = octo_loading() return s ~= "" and (s .. " ") or "" end, highlight = { "#e0af68", "NONE", "bold" } } },
-  { Grapple = seg(function() return require("grapple").name_or_index() end, "#7dcfff", "󰃀") },
-  { Tasks = seg(overseer_status, "#e0af68", "") },
-  { Diag = seg(diag, "#f7768e", "") },
-  { Pos = { provider = function() return " " .. vim.fn.line(".") .. ":" .. vim.fn.col(".") .. " " end, highlight = { "#c0caf5", "NONE" } } },
+  { Octo = { provider = function() local s = octo_loading() return s ~= "" and (s .. " ") or "" end, highlight = { sl.octo, "NONE", "bold" } } },
+  { Grapple = seg(function() return require("grapple").name_or_index() end, sl.grapple, "󰃀") },
+  { Tasks = seg(overseer_status, sl.tasks, "") },
+  { Diag = seg(diag, sl.diag, "") },
+  { Pos = { provider = function() return " " .. vim.fn.line(".") .. ":" .. vim.fn.col(".") .. " " end, highlight = { sl.pos, "NONE" } } },
 }
-gls.short_line_left = { { Short = { provider = function() return " " .. vim.fn.expand("%:t") end, highlight = { "#565f89", "NONE" } } } }
+gls.short_line_left = { { Short = { provider = function() return " " .. vim.fn.expand("%:t") end, highlight = { sl.short, "NONE" } } } }
 vim.api.nvim_create_autocmd("User", { pattern = "GrappleUpdate", callback = function() vim.cmd.redrawstatus() end })
 
 -- Editor extras

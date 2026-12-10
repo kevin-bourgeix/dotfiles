@@ -7,6 +7,15 @@ export VISUAL=nvim
 export PAGER=less
 export LANG=en_US.UTF-8
 export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship.toml"
+# optional untracked colour override (see README): starship.toml with palette `local` from local-theme/starship-palette.toml
+() {
+  local d=$XDG_CONFIG_HOME/local-theme src=$XDG_CONFIG_HOME/starship.toml
+  [[ -r $d/starship-palette.toml ]] || return
+  if [[ ! $d/starship.toml -nt $src || ! $d/starship.toml -nt $d/starship-palette.toml ]]; then
+    { sed "s/^palette = .*/palette = 'local'/" $src; echo; cat $d/starship-palette.toml } >| $d/starship.toml
+  fi
+  export STARSHIP_CONFIG=$d/starship.toml
+}
 export GNUPGHOME="$XDG_CONFIG_HOME/gnupg"  # untracked: .gitignore's `*` keeps keys out of the repo
 typeset -U path  # dedupe
 export NVM_DIR="$HOME/.nvm"

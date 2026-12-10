@@ -19,3 +19,6 @@ confirm-close-surface = false
 
 # every window attaches the persistent tmux session; zsh -c so the server gets zshenv (PATH, XDG_*)
 command = /bin/zsh -c "exec /opt/homebrew/bin/tmux new-session -A -s main"
+
+# optional untracked colour override, loaded after this file (see README: local colour override)
+config-file = ?../local-theme/ghostty.conf
