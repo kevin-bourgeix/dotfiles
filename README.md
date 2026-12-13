@@ -55,7 +55,7 @@ stays out of git. nvm is the exception: `install.sh` keeps it out of the stub be
 
 ## Rex
 
-`rex/init.lua`, same keys as tmux below. Leader `ctrl+b` (`ctrl+b ?` = key panel): `c n p X T` tabs, `1-9` go to tab,
+`rex/init.lua`, same keys as tmux below. Leader `ctrl+b` (which-key panel = Rex setting "Show key sequence hints", palette "Turn on which-key"; `ctrl+b ?` lists the keys): `c n p X T` tabs, `1-9` go to tab,
 `h j k l v - x z Tab` panes, `r` resize mode, `w` sessions, `N W` new/rename session, `g` lazygit, `t` worktrees,
 `S` ssh hosts, `b` sidebar, `s` palette, `R` reload. Rex doesn't watch the file: `ctrl+b R` or `rex config reload`.
 

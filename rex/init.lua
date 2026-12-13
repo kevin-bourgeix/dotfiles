@@ -3,8 +3,8 @@ local home = os.getenv("HOME")
 -- Persistence is built into Rex 1.0+: sessions/tabs/panes come back after a server restart and Claude panes
 -- resume their conversation (built-in `claude` resume rule, see `rex config check`). Nothing to configure.
 
--- herdr-style leader (ctrl+b): one-shot "leader" mode + floating which-key panel.
-local function close_hint() end
+-- Leader ctrl+b. The which-key panel is Rex's native one: the app setting "Show key sequence hints"
+-- (palette: "Turn on which-key"), listing each binding by its action title.
 
 -- { key, label, action, args }
 local keys = {
@@ -100,7 +100,6 @@ local function wrap(name, label, action, args)
   rex.action{
     name = name, title = label,
     run = function()
-      close_hint()
       rex.client.queue(action, args)
     end,
   }
@@ -110,7 +109,6 @@ for i, k in ipairs(keys) do
     rex.action{
       name = "leader_lazygit", title = "lazygit",
       run = function(ctx)
-        close_hint()
         -- ask the focused pane (ctx.block_id) explicitly; the default target isn't reliably the focused one
         local cwd = block_cwd(ctx.block_id)
         rex.session.new_layer{
@@ -127,7 +125,6 @@ for i, k in ipairs(keys) do
     rex.action{
       name = "leader_worktree", title = "worktrees",
       run = function(ctx)
-        close_hint()
         local cwd = block_cwd(ctx.block_id)
         rex.session.new_layer{
           bounds = { 0.2, 0.15, 0.6, 0.7 }, focus = true,
@@ -143,7 +140,6 @@ for i, k in ipairs(keys) do
     rex.action{
       name = "leader_sessions", title = "switch session",
       run = function(ctx)
-        close_hint()
         local current = ctx and ctx.session_id
         if not current then
           local sid = rex.session_id
@@ -203,7 +199,6 @@ for i, k in ipairs(keys) do
     rex.action{
       name = "leader_ssh", title = "ssh hosts",
       run = function()
-        close_hint()
         local items, by_id = {}, {}
         for _, h in ipairs(ssh_hosts()) do
           items[#items + 1] = { id = "host:" .. h.name, title = h.name, subtitle = h.target, icon = "server", detail = h.level }
@@ -264,28 +259,11 @@ for key, dir in pairs{ left = "left", h = "left", right = "right", l = "right", 
   rex.bind("resize/" .. key, "pane.resize", { direction = dir })
 end
 
--- leader+? : black cheat-sheet panel, any key closes it
-do
-  local q, seen = {}, false
-  for _, k in ipairs(keys) do
-    if not k[1]:match("^%d$") or (k[1] == "1" and not seen) then
-      if k[1] == "1" then seen = true end
-      q[#q + 1] = "'" .. string.format("%-9s %s", k[1] == "1" and "1-9" or k[1], k[1] == "1" and "go to tab" or k[2]) .. "'"
-    end
-  end
-  local cmd = "printf '%s\\n' " .. table.concat(q, " ") .. "; exec /bin/bash -c 'read -rsn1'"
-  rex.action{
-    name = "leader_help", title = "keys",
-    run = function()
-      rex.session.new_layer{
-        bounds = { 0.62, 0.05, 0.36, 0.9 }, focus = true,
-        layout = rex.layout.block{
-          flavor = "com.superlogical.terminal.shell",
-          options = { command = { "sh", "-c", cmd }, shell = "none" },
-        },
-      }
-    end,
-  }
-  rex.bind("ctrl+b>shift+/", "leader_help")
-  rex.bind("ctrl+b>shift+,", "leader_help")
-end
+-- leader+? : native list of the keys that can follow ctrl+b
+rex.bind("ctrl+b>shift+/", "client.key_hints.show")
+
+-- which-key panel is a client (app) setting, not settable from init.lua: this palette action turns it on once per machine
+rex.action{
+  name = "key_hints_on", title = "Turn on which-key (key sequence hints)",
+  run = function() rex.client.queue("client.setting.terminal.keyboard.sequence_hints", { value = true }) end,
+}
