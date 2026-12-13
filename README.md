@@ -53,10 +53,28 @@ stays out of git. nvm is the exception: `install.sh` keeps it out of the stub be
 - `install.sh` new-machine bootstrap
 - `Brewfile` packages the configs above need; extend with `brew bundle dump --no-vscode`
 
+## Rex
+
+`rex/init.lua`, same keys as tmux below. Leader `ctrl+b` (`ctrl+b ?` = key panel): `c n p X T` tabs, `1-9` go to tab,
+`h j k l v - x z Tab` panes, `r` resize mode, `w` sessions, `N W` new/rename session, `g` lazygit, `t` worktrees,
+`S` ssh hosts, `b` sidebar, `s` palette, `R` reload. Rex doesn't watch the file: `ctrl+b R` or `rex config reload`.
+
+| tmux | Rex |
+|---|---|
+| `w` sessionx (fzf + zoxide) | `leader_sessions`: native picker of the other sessions (ssh ones show their level) + zoxide dirs; a dir opens as a session named after it |
+| `S` ssh picker (`tmux/ssh.sh`) | `leader_ssh`: same hosts file and `# level:` tags; a host opens in session `ssh-<name>`, picking it again opens another tab there. prod/staging panes get the same dark red/amber background as in tmux (`ssh.sh connect` sets it with OSC 11) and the tab is named `name [PROD]`. `add host` runs `ssh.sh add`, `edit / delete` opens `$EDITOR` |
+| `g` / `t` popups | floating layers in the focused pane's cwd (`t` = `rex/wt.sh`) |
+| resurrect + continuum + `resurrect-claude.sh` | built into Rex 1.0+: layout, cwd, and Claude panes come back as `claude --resume <id>` (built-in resume rule) |
+| status bar / soviet-dark | Rex has a sidebar, no status line. Theme lives in the app: run "Import + use soviet-dark theme" from the palette once per machine |
+| copy mode | built in: `⇧⌘C`, vi keys |
+
+The app needs Remote Control (Settings > General) only for `rex -C … do` from a shell; the keys above work without it.
+Community plugins and configs: https://github.com/beejmaxx/awesome-rex.
+
 ## tmux
 
 Stands in for Rex. Leader is `ctrl+b`, with the same keys as `rex/init.lua`: `c n p X T` windows, `h j k l v - x z Tab` panes,
-`r` resize mode, `w` sessions (sessionx), `N W s` new/rename/tree, `g` lazygit, `t` worktrees, `b` status bar, `R` reload.
+`r` resize mode, `w` sessions (sessionx), `N W s` new/rename/tree, `g` lazygit, `t` worktrees, `S` ssh hosts, `b` status bar, `R` reload.
 `ctrl+b` pops up a menu of these keys right away (native `display-menu`, "LEADER MENU" in `tmux.conf`); the next key runs
 the action, so typing `ctrl+b v` fast still just splits. In a terminal too short for the menu, `ctrl+b` acts as a plain prefix.
 
@@ -71,6 +89,7 @@ On a machine where Ghostty was installed by hand: `brew install --cask --adopt g
 Colours can be overridden per machine without committing them: put files in `~/.config/local-theme/`
 (untracked, `.gitignore`'s `*` keeps it out). Each one is optional; without it the tool keeps soviet-dark.
 
+- `rex-theme`: a Ghostty-format theme file, imported instead of soviet-dark by the Rex palette action "Import + use soviet-dark theme".
 - `ghostty.conf`: ghostty keys (`palette`, `background`, `foreground`, `cursor-color`, `selection-*`), loaded after `ghostty/config.ghostty`.
 - `tmux.conf`: sourced after the theme block in `tmux/tmux.conf`; re-set the `*-style` / `*-format` options to change.
 - `starship-palette.toml`: a `[palettes.local]` table with the same `color_*` keys as `starship.toml`. `zshenv` builds

@@ -2,7 +2,11 @@
 # Worktree picker for rex (ctrl+b t). Runs in the focused pane's cwd.
 # enter: open session | ctrl-d: remove worktree + session | "+ new": create from branch name
 export PATH="/opt/homebrew/bin:$PATH"  # layer runs with shell=none, so no login PATH
-REX="$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"
+# rex CLI: the one Rex puts on PATH, else the 1.0 app's bundled one, else the beta server's (newer CLIs speak older APIs)
+REX=$(command -v rex) || for c in "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" \
+  "$HOME/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex"; do
+  [ -x "$c" ] && { REX=$c; break; }
+done
 ROOT="$HOME/Repos/worktrees"
 common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "not in a git repo"; read -rsn1; exit 1; }
 main=$(dirname "$common")

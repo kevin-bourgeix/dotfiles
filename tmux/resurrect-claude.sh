@@ -1,6 +1,6 @@
 #!/bin/bash
 # tmux-resurrect post-save hook: rewrite each claude pane's saved command to `claude --resume <sessionId>`
-# so the restore resumes that pane's own conversation (same lookup as rex/persist.lua).
+# so the restore resumes that pane's own conversation (Rex does this natively).
 # Save file: tab-separated; pane lines are
 #   pane session window_index window_active :window_flags pane_index pane_title :cwd pane_active cmd :full_command
 export PATH="/opt/homebrew/bin:$PATH"

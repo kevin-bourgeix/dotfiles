@@ -4,7 +4,7 @@
 # enter: open host in its own session `ssh-<name>` (again = new window there) | ctrl-a add | ctrl-e edit | ctrl-x delete
 # Inside an ssh-<name> session every new window/split is another connection to that host; prod/staging tint the bg.
 # @ssh_level / @ssh_target on the session drive the 󰣀 marker in the sessionx list (sessionx-list.sh).
-# `ssh.sh connect <name>` is the pane command (pauses on connection errors so the window doesn't just vanish).
+# `ssh.sh add` runs only the add prompt (rex picker, rex/init.lua). `ssh.sh connect <name>` is the pane command (pauses on connection errors so the window doesn't just vanish).
 export PATH="/opt/homebrew/bin:$PATH"
 SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 DIR="$HOME/.ssh/config.d"
@@ -12,6 +12,14 @@ HOSTS="$DIR/hosts"
 CFG="$HOME/.ssh/config"
 
 if [ "$1" = connect ]; then
+  # Outside tmux (Rex), tint prod/staging with OSC 11 (pane background, same colours as the tmux window-style
+  # below); tmux does it with window-style instead. OSC 111 restores the theme background on exit.
+  if [ -z "$TMUX" ]; then
+    lvl=$(awk -v n="$2" '/^[[:space:]]*#[[:space:]]*level:/ { sub(/.*level:[[:space:]]*/, ""); p = $1; next }
+      tolower($1) == "host" { if ($2 == n) { print p; exit } p = "" }' "$HOSTS" 2>/dev/null)
+    case "$lvl" in prod) bg="#3a1a1a" ;; staging) bg="#3a2f1a" ;; *) bg="" ;; esac
+    [ -n "$bg" ] && { printf '\033]11;%s\007' "$bg"; trap 'printf "\033]111\007"' EXIT; }
+  fi
   ssh "$2"; rc=$?
   [ $rc -eq 255 ] && { echo; read -rsn1 -p "ssh $2 failed (255), press a key"; }
   exit 0
@@ -106,6 +114,9 @@ delete() {  # drops the `# level:` line + Host block + trailing blank lines
     { if (pend != "") { print pend; pend = "" } if (!skip) print }
     END { if (pend != "") print pend }' "$HOSTS" | cat -s >"$HOSTS.tmp" && cat "$HOSTS.tmp" >"$HOSTS" && rm -f "$HOSTS.tmp"
 }
+
+# `ssh.sh add`: just the add prompt (used by the rex ssh picker, rex/init.lua leader_ssh)
+[ "$1" = add ] && { add; exit 0; }
 
 while :; do
   lines=$(pretty)
