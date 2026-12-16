@@ -11,7 +11,11 @@ printf %s "$in" | jq -r --arg git "$git" '
   def lim(l): if .used_percentage == null then empty else c(.used_percentage | sev; "\(l) \(.used_percentage | round)%") + (.resets_at | rst) end;
   [
     (.model.display_name // empty | c("1;36"; .)),
-    (.context_window.used_percentage | if . == null then empty else c(. | sev; "ctx \(. | round)%") end),
+    # ctx: real share of the window (used_percentage is against a smaller internal limit, ~400k on 1M)
+    (.context_window | (.current_usage // null) as $u | .context_window_size as $w
+      | if $u == null or ($w // 0) == 0 then empty
+        else (($u.input_tokens + ($u.cache_read_input_tokens // 0) + ($u.cache_creation_input_tokens // 0)) * 100 / $w)
+          | c(. | sev; "ctx \(. | round)%") end),
     ($git | if . == "" then empty else split(" ") | c("36"; "\(.[0]) files") + " " + c("32"; "+\(.[1])") + " " + c("31"; "-\(.[2])") end),
     (.cost.total_cost_usd | if . == null then empty else c("35"; "$\(. * 100 | round / 100)") end),
     (.rate_limits.five_hour // empty | lim("5h")),
