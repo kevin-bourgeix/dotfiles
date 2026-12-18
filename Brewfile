@@ -29,6 +29,8 @@ brew "git"      # brew git instead of Apple's; `brew bundle --upgrade` keeps it 
 brew "lazygit"
 brew "go"
 brew "rustup"   # keg-only; run `rustup default stable` once
+brew "pkl"      # Pkl CLI; nvim formats .pkl with it
+brew "pkl-lsp"  # Pkl language server; brings openjdk
 
 # Peripherals
 cask "logi-options+"

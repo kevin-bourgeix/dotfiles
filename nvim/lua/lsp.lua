@@ -40,3 +40,5 @@ vim.diagnostic.config({
   severity_sort = true,
   float = { border = "rounded" },
 })
+
+vim.lsp.enable("pkl") -- attaches once pkl-lsp is on PATH (not managed by Mason)

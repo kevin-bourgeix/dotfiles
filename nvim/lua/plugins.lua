@@ -282,7 +282,7 @@ vim.api.nvim_create_autocmd({ "FocusGained", "ShellCmdPost" }, {
 local parsers = {
   "lua", "vim", "vimdoc", "typescript", "tsx", "javascript", "rust", "go", "gomod",
   "php", "html", "css", "vue", "json", "yaml", "toml", "dockerfile", "bash",
-  "markdown", "markdown_inline", "regex", "diff", "gitcommit",
+  "markdown", "markdown_inline", "regex", "diff", "gitcommit", "pkl",
 }
 if vim.fn.executable("tree-sitter") == 1 then
   require("nvim-treesitter").install(parsers)
@@ -336,6 +336,7 @@ require("treesj").setup({ use_default_keymaps = false })
 require("substitute").setup()
 require("nvim-surround").setup()
 
+    pkl = { "pkl" },
 -- Statusline (galaxyline; custom providers avoid its deprecated LSP/diagnostic ones)
 local gl = require("galaxyline")
 local gls = gl.section
