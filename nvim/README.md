@@ -53,6 +53,16 @@ Use a [Nerd Font](https://www.nerdfonts.com/) in your terminal for icons.
 | `<leader>p` | plugin update/status, Mason |
 | `<leader>qq` | quit nvim (files autosave, no formatting) |
 
+## Completion
+
+coq_nvim, IntelliSense-style: only LSP symbols, file paths and snippets (buffer/tmux/register/tag/treesitter
+words are off). `<Tab>` accepts, `<C-Space>` opens the menu.
+
+`<C-Space>` gotchas:
+- Inside tmux it arrives as `<C-@>`, so `keymaps.lua` maps that too.
+- macOS binds it to "Select the previous input source" and eats it: untick that in System Settings →
+  Keyboard → Keyboard Shortcuts → Input Sources.
+
 ## Maintenance
 
 - Update plugins: `<leader>pu` (or `:lua vim.pack.update()`), then `:w` to confirm.

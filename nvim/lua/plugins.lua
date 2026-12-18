@@ -299,6 +299,16 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Keymaps are ours (Tab accept, <C-Space> trigger; see keymaps.lua)
 vim.g.coq_settings = {
   keymap = { recommended = false, manual_complete = "<C-Space>" },
+  -- IntelliSense-style: LSP symbols, paths and snippets only; no word sources
+  clients = {
+    buffers = { enabled = false },
+    tmux = { enabled = false },
+    registers = { enabled = false },
+    tags = { enabled = false },
+    tree_sitter = { enabled = false },
+  },
+  match = { max_results = 15, fuzzy_cutoff = 0.75 },
+  display = { pum = { source_context = { "[", "]" } } }, -- default 「」 renders as tofu
 }
 require("coq").setup()
 
@@ -326,6 +336,7 @@ require("conform").setup({
     vue = { "prettier" }, markdown = { "prettier" }, html = { "prettier" }, css = { "prettier" },
     go = { "goimports", "gofmt" },
     rust = { lsp_format = "prefer" },
+    pkl = { "pkl" },
   },
   format_on_save = { timeout_ms = 1500, lsp_format = "fallback" },
 })
@@ -336,7 +347,6 @@ require("treesj").setup({ use_default_keymaps = false })
 require("substitute").setup()
 require("nvim-surround").setup()
 
-    pkl = { "pkl" },
 -- Statusline (galaxyline; custom providers avoid its deprecated LSP/diagnostic ones)
 local gl = require("galaxyline")
 local gls = gl.section

@@ -24,6 +24,8 @@ Then, by hand:
 5. Run `nvim`: plugins clone and Mason installs servers. Restart it when done.
 6. Run `claude` and sign in.
 7. Grant the app permissions below, and open the other menu bar apps and Logi Options+ once.
+8. Free Ctrl-Space for nvim completion: System Settings → Keyboard → Keyboard Shortcuts → Input Sources,
+   untick "Select the previous input source". macOS swallows the key otherwise, even with a single layout.
 
 Optional, not done by `install.sh`:
 

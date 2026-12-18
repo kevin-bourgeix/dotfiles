@@ -82,6 +82,11 @@ map("i", "<CR>", function()
   return require("nvim-autopairs").autopairs_cr()
 end, { expr = true, replace_keycodes = false, desc = "Accept completion / newline with pairs" })
 
+-- Inside tmux, Ctrl-Space arrives as <C-@> (NUL), which coq's <C-Space> map never sees
+map("i", "<C-@>", function()
+  return vim.fn.pumvisible() == 1 and "<C-e><C-x><C-u>" or "<C-x><C-u>"
+end, { expr = true, desc = "Trigger completion" })
+
 -- Buffers
 m("n", "<S-h>", "<cmd>tabprevious<cr>", "Previous tab")
 m("n", "<S-l>", "<cmd>tabnext<cr>", "Next tab")
